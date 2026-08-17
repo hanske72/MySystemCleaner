@@ -1,5 +1,5 @@
 #define MyAppName "MySystemCleaner"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "hanske72"
 #define MyAppURL "https://github.com/hanske72/MySystemCleaner"
 #define MyAppExeName "MySystemCleaner.exe"
@@ -29,7 +29,7 @@ UninstallDisplayIcon={app}\{#MyAppExeName}
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "Opprett snarvei på skrivebordet"; GroupDescription: "Ekstra snarveier:"; Flags: unchecked
+Name: "desktopicon"; Description: "Opprett snarvei på skrivebordet"; GroupDescription: "Ekstra snarveier:"
 
 [Files]
 Source: "{#PublishDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion

@@ -91,6 +91,29 @@
                     </DataGrid>
                 </DockPanel>
             </TabItem>
+
+            <!-- Startup manager tab -->
+            <TabItem Header="Oppstart">
+                <DockPanel Margin="6">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button x:Name="ScanStartupButton" Content="Søk" Padding="12,4" Margin="0,0,8,0" Click="ScanStartupButton_Click" />
+                        <Button x:Name="DisableStartupButton" Content="Slå av valgte" Padding="12,4" Margin="0,0,8,0" Click="DisableStartupButton_Click" />
+                        <Button x:Name="EnableStartupButton" Content="Slå på valgte" Padding="12,4" Click="EnableStartupButton_Click" />
+                    </StackPanel>
+                    <DataGrid x:Name="StartupGrid" AutoGenerateColumns="False" CanUserAddRows="False"
+                              ItemsSource="{Binding StartupItems}">
+                        <DataGrid.Columns>
+                            <DataGridCheckBoxColumn Header="Valgt" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="50" />
+                            <DataGridTextColumn Header="Navn" Binding="{Binding Name}" Width="160" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Kommando" Binding="{Binding Command}" Width="240" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Omfang" Binding="{Binding Scope}" Width="100" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Status" Binding="{Binding StatusDisplay}" Width="90" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Anbefaling" Binding="{Binding RecommendationDisplay}" Width="120" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Begrunnelse" Binding="{Binding RecommendationReason}" Width="*" IsReadOnly="True" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </Window>

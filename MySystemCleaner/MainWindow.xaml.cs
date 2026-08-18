@@ -11,10 +11,12 @@ public partial class MainWindow : Window
     private readonly CleanupService _cleanupService = new();
     private readonly AppUpdateService _appUpdateService = new();
     private readonly DriverUpdateService _driverUpdateService = new();
+    private readonly StartupManagerService _startupService = new();
 
     public ObservableCollection<CleanupCategory> CleanupCategories { get; } = [];
     public ObservableCollection<AppUpdateItem> AppUpdates { get; } = [];
     public ObservableCollection<DriverUpdateItem> DriverUpdates { get; } = [];
+    public ObservableCollection<StartupItem> StartupItems { get; } = [];
 
     public MainWindow()
     {
@@ -44,6 +46,9 @@ public partial class MainWindow : Window
         InstallAppUpdatesButton.IsEnabled = !busy;
         ScanDriverUpdatesButton.IsEnabled = !busy;
         InstallDriverUpdatesButton.IsEnabled = !busy;
+        ScanStartupButton.IsEnabled = !busy;
+        DisableStartupButton.IsEnabled = !busy;
+        EnableStartupButton.IsEnabled = !busy;
         RestartAsAdminButton.IsEnabled = !busy;
     }
 
@@ -212,6 +217,70 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             Log($"Feil under installasjon: {ex.Message}");
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    // --- Startup tab ---
+
+    private async void ScanStartupButton_Click(object sender, RoutedEventArgs e)
+    {
+        SetBusy(true);
+        Log("Søker etter oppstartsprogrammer...");
+        try
+        {
+            StartupItems.Clear();
+            var items = await _startupService.ScanAsync();
+            foreach (var item in items)
+                StartupItems.Add(item);
+            Log($"Fant {items.Count} oppstartsprogrammer.");
+        }
+        catch (Exception ex)
+        {
+            Log($"Feil under søk: {ex.Message}");
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    private async void DisableStartupButton_Click(object sender, RoutedEventArgs e) => await ToggleSelectedStartupItems(false);
+
+    private async void EnableStartupButton_Click(object sender, RoutedEventArgs e) => await ToggleSelectedStartupItems(true);
+
+    private async Task ToggleSelectedStartupItems(bool enable)
+    {
+        var selected = StartupItems.Where(i => i.IsSelected).ToList();
+        if (selected.Count == 0)
+            return;
+
+        SetBusy(true);
+        try
+        {
+            foreach (var item in selected)
+            {
+                try
+                {
+                    await _startupService.SetEnabledAsync(item, enable);
+                    item.IsEnabled = enable;
+                    item.Status = enable ? "Aktivert" : "Deaktivert";
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    item.Status = "Krever admin";
+                    Log($"{item.Name}: krever administratorrettigheter for å endre (omfang: {item.Scope}).");
+                }
+                catch (Exception ex)
+                {
+                    item.Status = "Feilet";
+                    Log($"{item.Name}: {ex.Message}");
+                }
+            }
+            Log(enable ? $"Slo på {selected.Count} oppstartsprogram(mer)." : $"Slo av {selected.Count} oppstartsprogram(mer).");
         }
         finally
         {
